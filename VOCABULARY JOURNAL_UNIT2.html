@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Journal - Enhanced Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700;900&display=swap');
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #60a5fa;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-primary: #60a5fa;
+            --accent-secondary: #3b82f6;
+            --border-color: #334155;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background-color:var(--bg-primary); color:var(--text-primary); line-height:1.6; transition:background-color 0.3s,color 0.3s; }
+        .container { max-width:1200px; margin:0 auto; padding:20px; }
+
+        header { background:var(--bg-secondary); padding:40px; border-radius:16px; margin-bottom:30px; box-shadow:var(--shadow-md); border:1px solid var(--border-color); position:relative; overflow:hidden; }
+        header::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--accent-primary),var(--accent-secondary)); }
+        h1 { font-family:'Playfair Display',serif; color:var(--text-primary); font-size:2.5em; margin-bottom:10px; font-weight:900; }
+        .student-info { display:flex; gap:30px; flex-wrap:wrap; margin-top:20px; padding-top:20px; border-top:1px solid var(--border-color); }
+        .student-info p { color:var(--text-secondary); font-size:0.95em; }
+        .student-info strong { color:var(--text-primary); font-weight:600; }
+
+        .controls { background:var(--bg-secondary); padding:25px; border-radius:12px; margin-bottom:30px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color); }
+        .controls-grid { display:grid; grid-template-columns:1fr auto auto auto; gap:15px; align-items:center; }
+        .search-box { position:relative; }
+        .search-box input { width:100%; padding:12px 45px 12px 20px; border:2px solid var(--border-color); border-radius:8px; font-size:1em; background:var(--bg-primary); color:var(--text-primary); transition:all 0.3s; }
+        .search-box input:focus { outline:none; border-color:var(--accent-primary); box-shadow:0 0 0 3px rgba(59,130,246,0.1); }
+        .search-icon { position:absolute; right:15px; top:50%; transform:translateY(-50%); color:var(--text-secondary); }
+        .filter-select { padding:12px 40px 12px 20px; border:2px solid var(--border-color); border-radius:8px; font-size:1em; background:var(--bg-primary); color:var(--text-primary); cursor:pointer; transition:all 0.3s; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 9L1 4h10z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 15px center; }
+        .filter-select:focus { outline:none; border-color:var(--accent-primary); }
+        .theme-toggle { background:var(--accent-primary); color:white; border:none; padding:12px 24px; border-radius:8px; cursor:pointer; font-size:1em; font-weight:600; transition:all 0.3s; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+        .theme-toggle:hover { background:var(--accent-secondary); transform:translateY(-2px); box-shadow:var(--shadow-md); }
+
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:15px; margin-bottom:30px; }
+        .stat-card { background:var(--bg-secondary); padding:20px; border-radius:12px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color); text-align:center; }
+        .stat-number { font-size:2em; font-weight:700; color:var(--accent-primary); }
+        .stat-label { color:var(--text-secondary); font-size:0.9em; margin-top:5px; }
+
+        /* POS badge colours */
+        .pos-Noun   { background:linear-gradient(135deg,#8b5cf6,#a78bfa); }
+        .pos-Verb   { background:linear-gradient(135deg,#3b82f6,#60a5fa); }
+        .pos-Adj    { background:linear-gradient(135deg,#10b981,#34d399); }
+
+        /* Level badge */
+        .level-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.62em; font-weight:700; margin-left:6px; vertical-align:middle; }
+        .level-A2 { background:#dcfce7; color:#166534; }
+        .level-B1 { background:#dbeafe; color:#1e40af; }
+        .level-B2 { background:#fef9c3; color:#854d0e; }
+        [data-theme="dark"] .level-A2 { background:#14532d; color:#86efac; }
+        [data-theme="dark"] .level-B1 { background:#1e3a5f; color:#93c5fd; }
+        [data-theme="dark"] .level-B2 { background:#4a2e00; color:#fde68a; }
+
+        .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(350px,1fr)); gap:25px; margin-bottom:40px; }
+        .card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:25px; box-shadow:var(--shadow-sm); transition:all 0.3s; cursor:pointer; position:relative; overflow:hidden; animation:fadeIn 0.5s ease-out; }
+        .card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--accent-primary); transform:scaleY(0); transition:transform 0.3s; }
+        .card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+        .card:hover::before { transform:scaleY(1); }
+        .card.hidden { display:none; }
+
+        .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; }
+        .word-section { flex:1; }
+        .word { font-family:'Playfair Display',serif; font-size:1.8em; color:var(--text-primary); font-weight:700; margin-bottom:5px; }
+        .pos { display:inline-block; color:white; padding:4px 12px; border-radius:20px; font-size:0.7em; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+        .icon-box { width:70px; height:70px; background:var(--bg-primary); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:2px solid var(--border-color); overflow:hidden; }
+        .icon-box img { width:100%; height:100%; object-fit:cover; }
+        .definition { font-style:italic; color:var(--text-secondary); margin-bottom:15px; font-size:1.05em; line-height:1.6; }
+        .meta { display:flex; gap:20px; font-size:0.85em; padding:12px; background:var(--bg-primary); border-radius:8px; margin-bottom:15px; flex-wrap:wrap; }
+        .meta-item { display:flex; gap:5px; }
+        .meta-item strong { color:var(--accent-primary); font-weight:600; }
+        .meta-item span { color:var(--text-secondary); }
+        .sentences { list-style:none; padding:0; }
+        .sentences li { padding:8px 0; padding-left:20px; position:relative; color:var(--text-secondary); font-size:0.95em; border-left:2px solid var(--border-color); margin-bottom:8px; }
+        .sentences li::before { content:'→'; position:absolute; left:5px; color:var(--accent-primary); }
+
+        .no-results { text-align:center; padding:60px 20px; color:var(--text-secondary); }
+        .no-results.hidden { display:none; }
+        .no-results-icon { font-size:4em; margin-bottom:20px; opacity:0.3; }
+
+        footer { text-align:center; padding:40px 20px; color:var(--text-secondary); font-size:0.9em; }
+
+        @media (max-width:768px) {
+            .controls-grid { grid-template-columns:1fr 1fr; }
+            .cards-grid { grid-template-columns:1fr; }
+            h1 { font-size:2em; }
+            .student-info { flex-direction:column; gap:10px; }
+            .meta { flex-direction:column; gap:10px; }
+        }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);} }
+        @media print {
+            body{background:white;}
+            .controls,.stats,.theme-toggle,footer{display:none;}
+            .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc;margin-bottom:20px;}
+            .cards-grid{display:block;}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📚 Vocabulary Journal</h1>
+        <div class="student-info">
+            <p><strong>Student:</strong> DEL ANGEL ANTONIO JOSÉ RICARDO</p>
+            <p><strong>Date:</strong> 01/03/2026</p>
+            <p><strong>Total Words:</strong> <span id="totalWords">60</span></p>
+        </div>
+    </header>
+
+    <div class="controls">
+        <div class="controls-grid">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search words, definitions, or examples...">
+                <span class="search-icon">🔍</span>
+            </div>
+            <select class="filter-select" id="posFilter">
+                <option value="all">All Parts of Speech</option>
+                <option value="Noun">Nouns</option>
+                <option value="Verb">Verbs</option>
+                <option value="Adj">Adjectives</option>
+            </select>
+            <select class="filter-select" id="levelFilter">
+                <option value="all">All Levels</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+            </select>
+            <button class="theme-toggle" id="themeToggle">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Dark</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number" id="visibleCount">60</div>
+            <div class="stat-label">Visible Words</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="nounCount">20</div>
+            <div class="stat-label" style="color:#8b5cf6">Nouns</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="verbCount">20</div>
+            <div class="stat-label" style="color:#3b82f6">Verbs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="adjCount">20</div>
+            <div class="stat-label" style="color:#10b981">Adjectives</div>
+        </div>
+    </div>
+
+    <div class="cards-grid" id="cardsContainer"></div>
+
+    <div class="no-results hidden" id="noResults">
+        <div class="no-results-icon">🔍</div>
+        <h2>No words found</h2>
+        <p>Try adjusting your search or filter criteria</p>
+    </div>
+
+    <footer>
+        <p>💡 Tip: Click on any card to highlight it | Filter by Part of Speech or Level</p>
+        <p style="margin-top:10px;">Created with ❤️ for enhanced vocabulary learning</p>
+    </footer>
+</div>
+
+<script>
+const vocabulary = [
+
+    // ════════════════════════════════════════════
+    //  NOUNS  (20 words · A2–B2)
+    // ════════════════════════════════════════════
+    {
+        word: "Ability",
+        pos: "Noun", level: "A2",
+        definition: "The skill or power to do something.",
+        synonyms: "Skill, Talent",
+        antonyms: "Inability",
+        sentences: [
+            "She has the ability to speak three languages.",
+            "Hard work improves your ability.",
+            "He showed great ability in mathematics."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsZ3fsSony9LCIIpsACJiNoGe0OEs6DrBmg&s"
+    },
+    {
+        word: "Advice",
+        pos: "Noun", level: "A2",
+        definition: "An opinion you give to help someone make a decision.",
+        synonyms: "Suggestion, Guidance",
+        antonyms: "Misguidance",
+        sentences: [
+            "She gave me good advice about the exam.",
+            "Can you give me some advice?",
+            "He followed his teacher's advice."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYYWXb3U7rPHkcZFACKdbTbEIo0k0n6d7Mtg&s"
+    },
+    {
+        word: "Effort",
+        pos: "Noun", level: "A2",
+        definition: "The energy or work you put into doing something.",
+        synonyms: "Work, Attempt",
+        antonyms: "Laziness",
+        sentences: [
+            "She put a lot of effort into her project.",
+            "Good results require effort.",
+            "He made an effort to arrive on time."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXyCtXHmN0fReAvi_g5EiJDwsSnaAL-HEGvw&s"
+    },
+    {
+        word: "Habit",
+        pos: "Noun", level: "A2",
+        definition: "Something you do regularly, often without thinking.",
+        synonyms: "Routine, Custom",
+        antonyms: "Exception",
+        sentences: [
+            "Reading every night is a good habit.",
+            "Bad habits are hard to break.",
+            "She has a habit of drinking tea in the morning."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAaDjuN_uk0aECLpS1ddhuK9E9SZdqLGKQmw&s"
+    },
+    {
+        word: "Opportunity",
+        pos: "Noun", level: "B1",
+        definition: "A chance to do something good or useful.",
+        synonyms: "Chance, Opening",
+        antonyms: "Obstacle",
+        sentences: [
+            "This job is a great opportunity for you.",
+            "Don't waste the opportunity to learn.",
+            "She took the opportunity to travel abroad."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzY-RVW9L8jD5qgE43pnW0vuKtRcGt4HHbTQ&s"
+    },
+    {
+        word: "Challenge",
+        pos: "Noun", level: "B1",
+        definition: "Something difficult that requires effort and determination.",
+        synonyms: "Difficulty, Test",
+        antonyms: "Ease",
+        sentences: [
+            "Learning a new language is a challenge.",
+            "He accepted the challenge with confidence.",
+            "Every challenge makes you stronger."
+        ],
+        image: "https://media.istockphoto.com/id/1266413326/es/vector/signo-de-desaf%C3%ADo-vectorial-pop-art-comic-speech-burbuja-con-competencia-de-texto-de.jpg?s=612x612&w=0&k=20&c=-q0eH2v6ilKQgLiasi5Uz2pqcpj_EBTvmdg60uKZF_4="
+    },
+    {
+        word: "Consequence",
+        pos: "Noun", level: "B1",
+        definition: "The result or effect of an action.",
+        synonyms: "Result, Outcome",
+        antonyms: "Cause",
+        sentences: [
+            "Think about the consequences before you act.",
+            "One consequence of pollution is global warming.",
+            "She faced the consequences of her decision."
+        ],
+        image: "https://in.ewu.edu/managementtoolbox/wp-content/uploads/sites/204/2018/11/Consequence-1.jpg"
+    },
+    {
+        word: "Perspective",
+        pos: "Noun", level: "B1",
+        definition: "A particular way of thinking about something.",
+        synonyms: "Viewpoint, Opinion",
+        antonyms: "Narrow view",
+        sentences: [
+            "Try to see things from a different perspective.",
+            "Her perspective on the issue was interesting.",
+            "Traveling gives you a new perspective on life."
+        ],
+        image: "https://images.genius.com/354b616c3fe4480972e4a1cdad34c09f.1000x1000x1.jpg"
+    },
+    {
+        word: "Achievement",
+        pos: "Noun", level: "B1",
+        definition: "Something you have done successfully after effort.",
+        synonyms: "Accomplishment, Success",
+        antonyms: "Failure",
+        sentences: [
+            "Finishing the marathon was a great achievement.",
+            "She listed her achievements on her resume.",
+            "Education is one of his proudest achievements."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0-LViBgRb780wNyy-mFMa8orhoJuZxWNViQ&s"
+    },
+    {
+        word: "Responsibility",
+        pos: "Noun", level: "B1",
+        definition: "A duty or task you are expected to do.",
+        synonyms: "Duty, Obligation",
+        antonyms: "Irresponsibility",
+        sentences: [
+            "It is your responsibility to do your homework.",
+            "She takes responsibility for her mistakes.",
+            "Parents have a responsibility to their children."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCQqyjJzMa5rid8moN-hJCwh0MRFrXMdCVWg&s"
+    },
+    {
+        word: "Ambition",
+        pos: "Noun", level: "B1",
+        definition: "A strong desire to achieve something important.",
+        synonyms: "Goal, Drive",
+        antonyms: "Laziness",
+        sentences: [
+            "Her ambition is to become a doctor.",
+            "Ambition pushes people to work harder.",
+            "He has the ambition to start his own business."
+        ],
+        image: "https://mind.help/wp-content/uploads/2022/06/Ambition.jpg"
+    },
+    {
+        word: "Attitude",
+        pos: "Noun", level: "B1",
+        definition: "The way you think or feel about something.",
+        synonyms: "Mindset, Outlook",
+        antonyms: "Indifference",
+        sentences: [
+            "A positive attitude helps you succeed.",
+            "Her attitude toward work is very professional.",
+            "He changed his attitude after the talk."
+        ],
+        image: "https://images.genius.com/47e0773f3308c19bab699baf8f6af6b0.500x500x1.jpg"
+    },
+    {
+        word: "Influence",
+        pos: "Noun", level: "B2",
+        definition: "The power to change or affect someone's thoughts or actions.",
+        synonyms: "Impact, Effect",
+        antonyms: "Powerlessness",
+        sentences: [
+            "Music has a strong influence on emotions.",
+            "She is a positive influence on her friends.",
+            "The teacher's influence helped him succeed."
+        ],
+        image: "https://media.licdn.com/dms/image/v2/D5612AQEJe4gVHL_lKg/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1708476055643?e=2147483647&v=beta&t=NtB7Yqj9xjE11pP5f3Hu5lKslR5e-_XmRQ1l1cI9vQw"
+    },
+    {
+        word: "Awareness",
+        pos: "Noun", level: "B2",
+        definition: "Knowledge or understanding of a situation or fact.",
+        synonyms: "Knowledge, Consciousness",
+        antonyms: "Ignorance",
+        sentences: [
+            "The campaign raised awareness about pollution.",
+            "She has a strong awareness of social issues.",
+            "Awareness of danger helps you stay safe."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqCXIPk4jyqSjI-DOB-uAque6w9a0--kFVtA&s"
+    },
+    {
+        word: "Conflict",
+        pos: "Noun", level: "B2",
+        definition: "A serious disagreement or fight between people or groups.",
+        synonyms: "Dispute, Clash",
+        antonyms: "Peace, Agreement",
+        sentences: [
+            "The conflict between the two teams was intense.",
+            "She avoided conflict at all costs.",
+            "War is the worst form of conflict."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuLXEfV1wQMNY_65FcwOQXxa6dLLdKd_1MxA&s"
+    },
+    {
+        word: "Diversity",
+        pos: "Noun", level: "B2",
+        definition: "A variety of different people, ideas, or things.",
+        synonyms: "Variety, Range",
+        antonyms: "Uniformity",
+        sentences: [
+            "The city celebrates its cultural diversity.",
+            "Diversity in the workplace improves creativity.",
+            "Nature's diversity is beautiful."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgcHSWvxLkHR781PGJbamZoUVebRwupxCdlg&s"
+    },
+    {
+        word: "Evidence",
+        pos: "Noun", level: "B2",
+        definition: "Facts or signs that prove something is true.",
+        synonyms: "Proof, Data",
+        antonyms: "Assumption",
+        sentences: [
+            "The police found evidence at the crime scene.",
+            "There is no evidence to support that idea.",
+            "She presented evidence for her theory."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGdOlaCXLzyvxDYba2WQ9qKErmOX_VG_nDYQ&s"
+    },
+    {
+        word: "Tension",
+        pos: "Noun", level: "B2",
+        definition: "A feeling of worry or nervousness when people disagree.",
+        synonyms: "Stress, Strain",
+        antonyms: "Relaxation",
+        sentences: [
+            "There was tension in the room before the exam.",
+            "The tension between the two groups grew.",
+            "Exercise helps reduce tension in your body."
+        ],
+        image: "https://images.genius.com/90f6a2d9d82ab6cd8a890a46eaf9e972.1000x1000x1.jpg"
+    },
+    {
+        word: "Reputation",
+        pos: "Noun", level: "B2",
+        definition: "The general opinion that people have about someone.",
+        synonyms: "Image, Standing",
+        antonyms: "Disgrace",
+        sentences: [
+            "She has a reputation for being honest.",
+            "Hard work builds a good reputation.",
+            "His reputation was damaged by the scandal."
+        ],
+        image: "https://upload.wikimedia.org/wikipedia/commons/3/31/Reputation_Logo.svg"
+    },
+    {
+        word: "Solution",
+        pos: "Noun", level: "B2",
+        definition: "A way of solving a problem or dealing with a difficult situation.",
+        synonyms: "Answer, Fix",
+        antonyms: "Problem",
+        sentences: [
+            "We need to find a solution to this issue.",
+            "Teamwork often leads to the best solution.",
+            "She proposed a creative solution."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnW63r8NudNmTvRYT79UC0SmkgUzTXsjFntA&s"
+    },
+
+    // ════════════════════════════════════════════
+    //  VERBS  (20 words · A2–B2)
+    // ════════════════════════════════════════════
+    {
+        word: "Achieve",
+        pos: "Verb", level: "A2",
+        definition: "To successfully reach a goal after effort.",
+        synonyms: "Accomplish, Reach",
+        antonyms: "Fail",
+        sentences: [
+            "She worked hard to achieve her dream.",
+            "You can achieve anything if you practice.",
+            "He achieved the highest score in class."
+        ],
+        image: "https://www.shutterstock.com/image-illustration/achieve-arrow-meaning-achieving-success-260nw-476955229.jpg"
+    },
+    {
+        word: "Describe",
+        pos: "Verb", level: "A2",
+        definition: "To say what something or someone is like.",
+        synonyms: "Explain, Tell about",
+        antonyms: "Be silent",
+        sentences: [
+            "Can you describe the man you saw?",
+            "She described her trip to Japan.",
+            "Describe the picture in your own words."
+        ],
+        image: "https://www.describecards.com/wp-content/uploads/2019/07/Describe-Icon-Sm.jpg"
+    },
+    {
+        word: "Explain",
+        pos: "Verb", level: "A2",
+        definition: "To make something clear and easy to understand.",
+        synonyms: "Clarify, Describe",
+        antonyms: "Confuse",
+        sentences: [
+            "The teacher explained the grammar rule.",
+            "Can you explain why you were late?",
+            "He explained the instructions step by step."
+        ],
+        image: "https://thumbs.dreamstime.com/b/explain-complex-like-puzzle-pictured-as-word-explain-puzzle-pieces-to-show-explain-can-be-difficult-needs-164221885.jpg"
+    },
+    {
+        word: "Suggest",
+        pos: "Verb", level: "A2",
+        definition: "To give an idea for someone to think about.",
+        synonyms: "Recommend, Propose",
+        antonyms: "Object",
+        sentences: [
+            "I suggest we go to the park today.",
+            "She suggested a new idea for the project.",
+            "The doctor suggested rest and water."
+        ],
+        image: "https://i.ytimg.com/vi/OdcJC35udBA/maxresdefault.jpg"
+    },
+    {
+        word: "Avoid",
+        pos: "Verb", level: "B1",
+        definition: "To stay away from something on purpose.",
+        synonyms: "Prevent, Dodge",
+        antonyms: "Seek, Face",
+        sentences: [
+            "He avoids eating sugar to stay healthy.",
+            "Try to avoid driving in heavy rain.",
+            "She avoided the question carefully."
+        ],
+        image: "https://media.istockphoto.com/id/1355666342/vector/grunge-black-avoid-word-rubber-seal-stamp-on-white-background.jpg?s=612x612&w=0&k=20&c=B_MO3Es1L1P0UzvA0OrWYEMp50hCD1ZPwjusfI1LP7Y="
+    },
+    {
+        word: "Communicate",
+        pos: "Verb", level: "B1",
+        definition: "To share information or ideas with someone.",
+        synonyms: "Express, Share",
+        antonyms: "Be silent",
+        sentences: [
+            "It is important to communicate your feelings.",
+            "We communicate by email at work.",
+            "Good leaders communicate clearly."
+        ],
+        image: "https://i.ytimg.com/vi/UElJcHYCE6I/maxresdefault.jpg"
+    },
+    {
+        word: "Encourage",
+        pos: "Verb", level: "B1",
+        definition: "To give someone confidence to do something.",
+        synonyms: "Motivate, Support",
+        antonyms: "Discourage",
+        sentences: [
+            "The coach encouraged the team before the game.",
+            "Her parents encouraged her to study medicine.",
+            "A good friend always encourages you."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXVQmdNaARwYZ-j-ZtiDiJbfaElsmXP3L68Q&s"
+    },
+    {
+        word: "Improve",
+        pos: "Verb", level: "B1",
+        definition: "To make something better than before.",
+        synonyms: "Enhance, Better",
+        antonyms: "Worsen",
+        sentences: [
+            "I want to improve my English pronunciation.",
+            "Exercise improves your health.",
+            "He improved his score by studying more."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsVIC6-7q1yCZRXAeuaMzZGcNPrJzJvvHOMA&s"
+    },
+    {
+        word: "Manage",
+        pos: "Verb", level: "B1",
+        definition: "To control or succeed in doing something difficult.",
+        synonyms: "Handle, Control",
+        antonyms: "Fail",
+        sentences: [
+            "She manages a team of ten people.",
+            "Did you manage to finish the homework?",
+            "He managed the situation very well."
+        ],
+        image: "https://thumbs.dreamstime.com/b/manage-characters-shows-managing-management-leadership-showing-34211113.jpg"
+    },
+    {
+        word: "Overcome",
+        pos: "Verb", level: "B1",
+        definition: "To succeed despite a difficulty or problem.",
+        synonyms: "Conquer, Defeat",
+        antonyms: "Surrender",
+        sentences: [
+            "She overcame her fear of flying.",
+            "He worked hard to overcome his shyness.",
+            "We can overcome any challenge together."
+        ],
+        image: "https://i.ytimg.com/vi/ndlE4YaNB9o/sddefault.jpg"
+    },
+    {
+        word: "Anticipate",
+        pos: "Verb", level: "B2",
+        definition: "To expect something and prepare for it in advance.",
+        synonyms: "Expect, Foresee",
+        antonyms: "Be surprised",
+        sentences: [
+            "We anticipate a lot of visitors this weekend.",
+            "She anticipated the question and prepared an answer.",
+            "It is wise to anticipate problems early."
+        ],
+        image: "https://voca-land.sgp1.cdn.digitaloceanspaces.com/0/1757664508180/df474d51.jpg"
+    },
+    {
+        word: "Demonstrate",
+        pos: "Verb", level: "B2",
+        definition: "To show how something works or to prove something clearly.",
+        synonyms: "Show, Prove",
+        antonyms: "Hide, Deny",
+        sentences: [
+            "She demonstrated how to use the software.",
+            "The data demonstrates that the plan works.",
+            "He demonstrated his talent at the show."
+        ],
+        image: "https://i.ytimg.com/vi/aTyU6x_X6UA/maxresdefault.jpg"
+    },
+    {
+        word: "Distinguish",
+        pos: "Verb", level: "B2",
+        definition: "To see or notice the difference between two things.",
+        synonyms: "Differentiate, Tell apart",
+        antonyms: "Confuse",
+        sentences: [
+            "Can you distinguish red from orange?",
+            "He can't distinguish fact from opinion.",
+            "A good writer distinguishes their own style."
+        ],
+        image: "https://i.ytimg.com/vi/eC02Zei8Go4/maxresdefault.jpg"
+    },
+    {
+        word: "Evaluate",
+        pos: "Verb", level: "B2",
+        definition: "To carefully judge or study the quality or value of something.",
+        synonyms: "Assess, Judge",
+        antonyms: "Ignore",
+        sentences: [
+            "The teacher will evaluate our projects.",
+            "We need to evaluate the risks before starting.",
+            "She evaluated all her options carefully."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhpRgOEaUmO3wkx3zy5sOC-_DK0tOfm5DhXw&s"
+    },
+    {
+        word: "Imply",
+        pos: "Verb", level: "B2",
+        definition: "To suggest something without saying it directly.",
+        synonyms: "Suggest, Hint",
+        antonyms: "State clearly",
+        sentences: [
+            "What are you trying to imply with that comment?",
+            "Her silence implied that she was angry.",
+            "He implied that he wanted to leave."
+        ],
+        image: "https://i.ytimg.com/vi/nr--H0tNaM4/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAkK_CV9ulKniWrkmXBaBhP2UkPxQ"
+    },
+    {
+        word: "Justify",
+        pos: "Verb", level: "B2",
+        definition: "To give good reasons for an action or decision.",
+        synonyms: "Defend, Explain",
+        antonyms: "Condemn",
+        sentences: [
+            "Can you justify why you were absent?",
+            "She justified her decision with facts.",
+            "You cannot justify being cruel to others."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGomRNjPFGbZaleRwgklDsYEkDuIoZXcUFbA&s"
+    },
+    {
+        word: "Maintain",
+        pos: "Verb", level: "B2",
+        definition: "To keep something in good condition or at the same level.",
+        synonyms: "Keep, Preserve",
+        antonyms: "Neglect",
+        sentences: [
+            "It is important to maintain a healthy diet.",
+            "She maintains a positive attitude at work.",
+            "They maintain the cars in the garage."
+        ],
+        image: "https://i.ytimg.com/vi/OoWUDguuEoQ/sddefault.jpg"
+    },
+    {
+        word: "Negotiate",
+        pos: "Verb", level: "B2",
+        definition: "To talk with others to reach a fair agreement.",
+        synonyms: "Bargain, Discuss",
+        antonyms: "Demand, Force",
+        sentences: [
+            "They negotiated a better price for the car.",
+            "Countries negotiate to avoid wars.",
+            "She negotiated her salary with the boss."
+        ],
+        image: "https://i.ytimg.com/vi/pkYgjPyG-78/maxresdefault.jpg"
+    },
+    {
+        word: "Undermine",
+        pos: "Verb", level: "B2",
+        definition: "To slowly weaken or damage someone or something.",
+        synonyms: "Weaken, Damage",
+        antonyms: "Strengthen, Support",
+        sentences: [
+            "Negative comments can undermine your confidence.",
+            "Corruption undermines trust in government.",
+            "Don't undermine your teammate in public."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXBl4csHCJQlMvoIbLSEeiGLtAbw7lVHCmdg&s"
+    },
+    {
+        word: "Integrate",
+        pos: "Verb", level: "B2",
+        definition: "To combine parts into a whole or include someone in a group.",
+        synonyms: "Combine, Include",
+        antonyms: "Separate, Exclude",
+        sentences: [
+            "The school integrates students from many cultures.",
+            "We need to integrate the two systems.",
+            "Technology is integrated into modern education."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ86pUTcdYnxjHmM4kUaNXHOmUOVlipLaJehA&s"
+    },
+
+    // ════════════════════════════════════════════
+    //  ADJECTIVES  (20 words · A2–B2)
+    // ════════════════════════════════════════════
+    {
+        word: "Cheerful",
+        pos: "Adj", level: "A2",
+        definition: "Feeling or looking happy and positive.",
+        synonyms: "Happy, Jolly",
+        antonyms: "Sad, Gloomy",
+        sentences: [
+            "She has a cheerful smile every morning.",
+            "He was cheerful even after losing the game.",
+            "A cheerful attitude makes others feel good."
+        ],
+        image: "https://i.ytimg.com/vi/K8npcf8O1Ek/maxresdefault.jpg"
+    },
+    {
+        word: "Curious",
+        pos: "Adj", level: "A2",
+        definition: "Wanting to know or learn about something.",
+        synonyms: "Inquisitive, Interested",
+        antonyms: "Indifferent",
+        sentences: [
+            "Children are naturally curious about the world.",
+            "She was curious about the new student.",
+            "A curious mind learns faster."
+        ],
+        image: "https://i.ytimg.com/vi/R_Dj8FR00Nc/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLD-ze23rsmRZ7DobJsoBhiWCIO_zw"
+    },
+    {
+        word: "Generous",
+        pos: "Adj", level: "A2",
+        definition: "Willing to give more than is necessary.",
+        synonyms: "Kind, Giving",
+        antonyms: "Selfish, Greedy",
+        sentences: [
+            "She is very generous with her time.",
+            "He made a generous donation to the school.",
+            "Generous people make the world a better place."
+        ],
+        image: "https://thumbs.dreamstime.com/b/flashcard-de-palabras-generosas-y-codiciosas-con-personajes-caricatura-tarjeta-explicaci%C3%B3n-adjetivos-opuestos-vector-plano-179247378.jpg"
+    },
+    {
+        word: "Nervous",
+        pos: "Adj", level: "A2",
+        definition: "Feeling worried or anxious about something.",
+        synonyms: "Anxious, Worried",
+        antonyms: "Calm, Relaxed",
+        sentences: [
+            "She felt nervous before the presentation.",
+            "He gets nervous before every exam.",
+            "Try to breathe if you feel nervous."
+        ],
+        image: "https://static.vecteezy.com/system/resources/thumbnails/019/764/332/small/young-anxious-worried-woman-girl-teenager-charater-looking-stressed-and-nervous-flat-illustration-isolated-on-white-background-vector.jpg"
+    },
+    {
+        word: "Polite",
+        pos: "Adj", level: "A2",
+        definition: "Behaving in a respectful and kind way to others.",
+        synonyms: "Courteous, Respectful",
+        antonyms: "Rude",
+        sentences: [
+            "It is polite to say 'please' and 'thank you'.",
+            "She is always polite to her teachers.",
+            "A polite person is welcomed everywhere."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzHI3kKHARacd54_j87aqeM4yQ4hT5D8CGag&s"
+    },
+    {
+        word: "Reliable",
+        pos: "Adj", level: "B1",
+        definition: "Someone or something you can always trust and count on.",
+        synonyms: "Trustworthy, Dependable",
+        antonyms: "Unreliable",
+        sentences: [
+            "She is a reliable friend; she always helps.",
+            "We need a reliable car for the long trip.",
+            "A reliable employee is always on time."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBoQOV_XqLI_EtXDjbHatp3O0szLr_X2wwJw&s"
+    },
+    {
+        word: "Flexible",
+        pos: "Adj", level: "B1",
+        definition: "Able to change or adapt easily to new situations.",
+        synonyms: "Adaptable, Open",
+        antonyms: "Rigid, Strict",
+        sentences: [
+            "A flexible schedule allows you to work when you want.",
+            "Be flexible when plans change.",
+            "Yoga makes your body more flexible."
+        ],
+        image: "https://media.licdn.com/dms/image/v2/C4E12AQHL-p_4Au8rYQ/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1641744850796?e=2147483647&v=beta&t=dkpiKGFaHXDS5DYTN_a3ZFmyFxKsbw8F34rKVCiFj34"
+    },
+    {
+        word: "Determined",
+        pos: "Adj", level: "B1",
+        definition: "Having a strong will to do something, even when it is hard.",
+        synonyms: "Persistent, Resolute",
+        antonyms: "Weak, Indecisive",
+        sentences: [
+            "She is determined to finish the course.",
+            "A determined person never gives up easily.",
+            "He was determined to win the competition."
+        ],
+        image: "https://i.ytimg.com/vi/I1gX9sOyg0o/maxresdefault.jpg"
+    },
+    {
+        word: "Efficient",
+        pos: "Adj", level: "B1",
+        definition: "Doing something well without wasting time or energy.",
+        synonyms: "Effective, Productive",
+        antonyms: "Wasteful, Slow",
+        sentences: [
+            "The new machine is more efficient than the old one.",
+            "She is an efficient worker; she finishes early.",
+            "An efficient student studies smart, not hard."
+        ],
+        image: "https://i.ytimg.com/vi/Ih3PtiP8L4w/maxresdefault.jpg"
+    },
+    {
+        word: "Optimistic",
+        pos: "Adj", level: "B1",
+        definition: "Believing that good things will happen in the future.",
+        synonyms: "Positive, Hopeful",
+        antonyms: "Pessimistic",
+        sentences: [
+            "She is optimistic about her job interview.",
+            "Stay optimistic even when things are hard.",
+            "An optimistic attitude leads to better results."
+        ],
+        image: "https://www.bachelorprint.com/wp-content/uploads/2023/09/Optimistic-01.jpg"
+    },
+    {
+        word: "Patient",
+        pos: "Adj", level: "B1",
+        definition: "Able to wait calmly without getting angry or upset.",
+        synonyms: "Calm, Tolerant",
+        antonyms: "Impatient",
+        sentences: [
+            "Be patient; the bus will arrive soon.",
+            "A good teacher is patient with every student.",
+            "He was patient while waiting for his results."
+        ],
+        image: "https://i.ytimg.com/vi/lwyJgVhoRo4/maxresdefault.jpg"
+    },
+    {
+        word: "Ambitious",
+        pos: "Adj", level: "B1",
+        definition: "Having a strong desire to succeed or achieve something.",
+        synonyms: "Driven, Motivated",
+        antonyms: "Lazy, Unmotivated",
+        sentences: [
+            "She is ambitious and wants to be a CEO.",
+            "Ambitious people work hard for their goals.",
+            "His ambitious plan impressed the whole team."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpgxh0Qvt072B0ge2KyBLqp8amTgqd2uX0Mg&s"
+    },
+    {
+        word: "Adequate",
+        pos: "Adj", level: "B2",
+        definition: "Enough or good enough for what is needed.",
+        synonyms: "Sufficient, Acceptable",
+        antonyms: "Inadequate, Insufficient",
+        sentences: [
+            "Make sure you get adequate sleep every night.",
+            "The salary was adequate for her needs.",
+            "His preparation for the exam was not adequate."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjpIJLt8miSGvOiYsVz8xIphIkyCRb9b-G9g&s"
+    },
+    {
+        word: "Ambiguous",
+        pos: "Adj", level: "B2",
+        definition: "Having more than one possible meaning; not clear.",
+        synonyms: "Unclear, Vague",
+        antonyms: "Clear, Obvious",
+        sentences: [
+            "His answer was ambiguous; no one understood.",
+            "The contract had some ambiguous terms.",
+            "Avoid ambiguous language in formal writing."
+        ],
+        image: "https://i.ytimg.com/vi/JJp4rzqchH0/maxresdefault.jpg"
+    },
+    {
+        word: "Crucial",
+        pos: "Adj", level: "B2",
+        definition: "Extremely important, especially for success.",
+        synonyms: "Essential, Vital",
+        antonyms: "Unimportant",
+        sentences: [
+            "Sleep is crucial for good health.",
+            "It is crucial to practice before the exam.",
+            "She played a crucial role in the project."
+        ],
+        image: "https://thumbs.dreamstime.com/b/crucial-word-wooden-blocks-letters-crucial-word-wooden-blocks-letters-important-fundamental-decisive-crucial-207641506.jpg"
+    },
+    {
+        word: "Controversial",
+        pos: "Adj", level: "B2",
+        definition: "Causing strong disagreement or debate.",
+        synonyms: "Debatable, Disputed",
+        antonyms: "Accepted, Agreed upon",
+        sentences: [
+            "The new law was very controversial.",
+            "He expressed a controversial opinion.",
+            "Controversial topics require careful discussion."
+        ],
+        image: "https://www.shutterstock.com/image-vector/controversial-red-stamp-text-on-260nw-376903273.jpg"
+    },
+    {
+        word: "Inevitable",
+        pos: "Adj", level: "B2",
+        definition: "Something that will definitely happen and cannot be avoided.",
+        synonyms: "Certain, Unavoidable",
+        antonyms: "Avoidable, Unlikely",
+        sentences: [
+            "Getting older is inevitable.",
+            "The rain was inevitable today.",
+            "Change is inevitable in life."
+        ],
+        image: "https://www.shutterstock.com/image-illustration/inevitable-text-on-black-orange-260nw-1918759022.jpg"
+    },
+    {
+        word: "Profound",
+        pos: "Adj", level: "B2",
+        definition: "Very deep, important, or having a strong effect.",
+        synonyms: "Deep, Significant",
+        antonyms: "Shallow, Superficial",
+        sentences: [
+            "She had a profound effect on his life.",
+            "The book contains profound ideas.",
+            "He felt a profound sense of sadness."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVFI9IYLfCwJbAcEBAsu6J7UCRRi93M21fgA&s"
+    },
+    {
+        word: "Relevant",
+        pos: "Adj", level: "B2",
+        definition: "Directly connected to or important for the topic.",
+        synonyms: "Related, Pertinent",
+        antonyms: "Irrelevant",
+        sentences: [
+            "Make sure your examples are relevant to the topic.",
+            "Is this information relevant to the question?",
+            "She gave relevant and useful feedback."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfEYtZODQDpkYfAsov1Cqcx0fNsLfqSGYpSg&s"
+    },
+    {
+        word: "Vulnerable",
+        pos: "Adj", level: "B2",
+        definition: "Easy to hurt, attack, or negatively affect.",
+        synonyms: "Exposed, Weak",
+        antonyms: "Protected, Strong",
+        sentences: [
+            "Children are vulnerable and need protection.",
+            "He felt vulnerable after the bad news.",
+            "Some animals are vulnerable to extinction."
+        ],
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuh_GmWVlvzPrJLKshdsAC0OVtMhHb76VtBw&s"
+    }
+];
+
+// ── DOM ──────────────────────────────────────────────────────
+const searchInput  = document.getElementById('searchInput');
+const posFilter    = document.getElementById('posFilter');
+const levelFilter  = document.getElementById('levelFilter');
+const themeToggle  = document.getElementById('themeToggle');
+const cardsContainer = document.getElementById('cardsContainer');
+const noResults    = document.getElementById('noResults');
+const visibleCount = document.getElementById('visibleCount');
+
+function generateCards() {
+    cardsContainer.innerHTML = '';
+    vocabulary.forEach((word, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.word       = word.word.toLowerCase();
+        card.dataset.pos        = word.pos;
+        card.dataset.level      = word.level;
+        card.dataset.definition = word.definition.toLowerCase();
+        card.dataset.sentences  = word.sentences.join(' ').toLowerCase();
+
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="word-section">
+                    <div class="word">${index + 1}. ${word.word}
+                        <span class="level-badge level-${word.level}">${word.level}</span>
+                    </div>
+                    <span class="pos pos-${word.pos}">${word.pos}</span>
+                </div>
+                <div class="icon-box">
+                    <img src="${word.image}" alt="${word.word}"
+                         onerror="this.src='https://via.placeholder.com/70?text=${encodeURIComponent(word.word[0])}'">
+                </div>
+            </div>
+            <div class="definition">${word.definition}</div>
+            <div class="meta">
+                <div class="meta-item"><strong>Syn:</strong><span>${word.synonyms}</span></div>
+                <div class="meta-item"><strong>Ant:</strong><span>${word.antonyms}</span></div>
+            </div>
+            <ul class="sentences">
+                ${word.sentences.map(s => `<li>${s}</li>`).join('')}
+            </ul>`;
+
+        cardsContainer.appendChild(card);
+    });
+    updateStatCounts();
+}
+
+function updateStatCounts() {
+    const searchTerm    = searchInput.value.toLowerCase();
+    const selectedPos   = posFilter.value;
+    const selectedLevel = levelFilter.value;
+
+    let total = 0, nouns = 0, verbs = 0, adjs = 0;
+    document.querySelectorAll('.card').forEach(card => {
+        const matchSearch = !searchTerm ||
+            card.dataset.word.includes(searchTerm) ||
+            card.dataset.definition.includes(searchTerm) ||
+            card.dataset.sentences.includes(searchTerm);
+        const matchPos   = selectedPos   === 'all' || card.dataset.pos   === selectedPos;
+        const matchLevel = selectedLevel === 'all' || card.dataset.level === selectedLevel;
+        if (matchSearch && matchPos && matchLevel) {
+            total++;
+            if (card.dataset.pos === 'Noun') nouns++;
+            if (card.dataset.pos === 'Verb') verbs++;
+            if (card.dataset.pos === 'Adj')  adjs++;
+        }
+    });
+    visibleCount.textContent = total;
+    document.getElementById('nounCount').textContent = nouns;
+    document.getElementById('verbCount').textContent = verbs;
+    document.getElementById('adjCount').textContent  = adjs;
+}
+
+function filterCards() {
+    const searchTerm    = searchInput.value.toLowerCase();
+    const selectedPos   = posFilter.value;
+    const selectedLevel = levelFilter.value;
+    let visible = 0;
+
+    document.querySelectorAll('.card').forEach(card => {
+        const matchSearch = !searchTerm ||
+            card.dataset.word.includes(searchTerm) ||
+            card.dataset.definition.includes(searchTerm) ||
+            card.dataset.sentences.includes(searchTerm);
+        const matchPos   = selectedPos   === 'all' || card.dataset.pos   === selectedPos;
+        const matchLevel = selectedLevel === 'all' || card.dataset.level === selectedLevel;
+        const show = matchSearch && matchPos && matchLevel;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+    });
+
+    visibleCount.textContent = visible;
+    noResults.classList.toggle('hidden', visible > 0);
+    updateStatCounts();
+}
+
+function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+    document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+    document.getElementById('themeText').textContent = isDark ? 'Dark' : 'Light';
+    localStorage.setItem('theme', isDark ? '' : 'dark');
+}
+
+function initTheme() {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+        document.getElementById('themeText').textContent = 'Light';
+    }
+}
+
+searchInput.addEventListener('input', filterCards);
+posFilter.addEventListener('change', filterCards);
+levelFilter.addEventListener('change', filterCards);
+themeToggle.addEventListener('click', toggleTheme);
+cardsContainer.addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (card) { card.style.transform='scale(0.98)'; setTimeout(()=>{card.style.transform='';},200); }
+});
+
+initTheme();
+generateCards();
+</script>
+</body>
+</html>
